@@ -20,8 +20,8 @@
 
 - **Hiệu chỉnh (frame 0 và 12):** Tham gia gán hiệu chỉnh frame 0 (10 đối tượng) trên CVAT, đối chiếu và thống nhất với quyết định chốt hiệu chỉnh frame 0 và 12 của trưởng nhóm.
 - **Phase 1 (cuboid):** Hoàn thành gán cuboid cho khúc frame 7–11 (gồm 2 frame gối 7 và 11) với tổng cộng 71 khối dạng `Shape` (`frame 7–9`: 13 khối/frame; `frame 10–11`: 16 khối/frame; gồm `Pedestrian`: 46, `Car`: 15, `Cyclist`: 5, `Truck`: 5), xuất bản gốc `nop_bai/p1/goc/3.json` và bản nộp `nop_bai/p1/3.json`.
-- **Kiểm chéo & sửa lỗi:** Kiểm chéo khúc 11–16 của thành viên 4 (Huỳnh Ngọc Gia Hân) và ghi nhận thiếu `Truck` giữa đường ở các frame 11–15 vào `KIEM_CHEO.md` (`3 → 4`, Hân đã bổ sung xong). Đồng bộ `nop_bai/p1/3.json` (giữ nguyên bản gốc `nop_bai/p1/goc/3.json`) theo `QUYET_DINH.md` và hai frame gối 7, 11: đổi `Car` → `Van` cho xe ngược chiều, bỏ 2 `Pedestrian` có `x < 0` phía sau camera, đồng bộ `Truck` toàn khúc 7–11 sang `6,0 × 2,5 × 2,6`, cùng các `Pedestrian` và `Car` ở frame gối 7 và 11 (tổng sau sửa: 67 khối; `tools/ghep.py` đạt 0 chênh lệch tại frame gối 11 với `4.json` và khớp 16/16 vật của `2.json` tại frame gối 7, chỉ còn 1 `Pedestrian` tại `(21,3; -9,2)` phía `2.json` chưa gán).
-- **Phase 2 (tracking & `gid`):** ...
+- **Kiểm chéo & sửa lỗi:** Kiểm chéo khúc 11–16 của thành viên 4 (Huỳnh Ngọc Gia Hân) và ghi nhận thiếu `Truck` giữa đường ở các frame 11–15 vào `KIEM_CHEO.md` (`3 → 4`, Hân đã bổ sung xong). Đồng bộ `nop_bai/p1/3.json` (giữ nguyên bản gốc `nop_bai/p1/goc/3.json`) theo `QUYET_DINH.md` và hai frame gối 7, 11: đổi `Car` → `Van` cho xe ngược chiều, bỏ 2 `Pedestrian` có `x < 0` phía sau camera, đồng bộ `Truck` toàn khúc 7–11 sang `6,0 × 2,5 × 2,6` (đáy `-1,78 .. -1,81`), cùng các `Pedestrian` và `Car` ở frame gối 7 và 11 (tổng sau sửa: 67 khối). Sau khi nhóm chốt đồng bộ ở frame 7 và 11, bản ghép `nop_bai/p1/nhom.json` (281 khối) đạt 0 khác biệt khi chạy `tools/ghep.py` và `tools/kiem_tra.py --phase 1 --so-nguoi 5` đạt 0 lỗi.
+- **Phase 2 (tracking & `gid`):** Tạo task `P2` từ bản ghép Phase 1 (`281` cuboid), gộp toàn bộ 17 đối tượng trong khúc frame 7–11 thành 17 `CUBOID TRACK` (đặt `Outside (O)` tại các frame 8, 10 và 12, không còn shape lẻ, trải đủ 67 khối trong `7–11`), nhận và điền đủ 17 `gid` (`1–16, 18`) khớp với bảng `SO_ID.csv` do STT 1 cấp. Đã cập nhật `frame_cuoi` đến hết khúc 7–11 trong `SO_ID.csv` và xuất `nop_bai/p2/goc/3.json`, `nop_bai/p2/3.json` (chờ thành viên 2, 4, 5 hoàn tất để ghép `--track` và kiểm chéo Phase 2).
 
 ## 4. Bằng chứng
 
@@ -31,4 +31,6 @@
 
 ## 5. Tự đánh giá và bài học rút ra
 
-...
+- Trong Phase 1, cần vẽ đúng chế độ `Shape` ngay từ đầu và luôn đối chiếu đồng thời ba hình chiếu (`Top`, `Side`, `Front`) cùng ảnh camera `rgb`; tránh đặt khối cho các vật phía sau xe ghi hình hoặc quên hạ đáy cuboid sát mặt đường LiDAR.
+- Việc thống nhất sớm phân lớp (`Car`/`Van`/`Truck` theo `QUYET_DINH.md`) và kích thước chuẩn của các đối tượng đi xuyên suốt tại frame gối giúp xử lý triệt để sai lệch giữa các thành viên khi ghép bằng `tools/ghep.py`.
+- Sang Phase 2, khi gộp các khối thành `Track` cần kiểm soát chặt điểm kết thúc bằng phím `Outside (O)` (kể cả đối tượng chỉ xuất hiện ở 1 frame đầu khúc hoặc rời khỏi vùng gán giữa khúc) để tránh CVAT tự giữ hoặc nội suy khối tràn sang khúc frame của thành viên kế tiếp.
